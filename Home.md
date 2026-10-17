@@ -1,6 +1,6 @@
 # VERA · Centro de conocimiento
 
-<img src="https://raw.githubusercontent.com/humbertofigb15/VERA/main/docs/assets/social-preview.png" alt="VERA: decisiones con fundamento. Tres planos en perspectiva representan propuesta, decisión y evidencia." width="960">
+<img src="https://raw.githubusercontent.com/VERA-FEMSA/VERA/main/docs/assets/social-preview.png" alt="VERA: decisiones con fundamento. Tres planos en perspectiva representan propuesta, decisión y evidencia." width="960">
 
 **Una sola vista del recorrido de auditoría.** Explora el producto, la arquitectura, los permisos, la operación y la evidencia de calidad sin perder el contexto de cada decisión. Esta Wiki está organizada para docentes, usuarios de negocio y personas que construyen u operan VERA.
 
@@ -39,3 +39,4 @@ flowchart LR
 - [Plan de pruebas](https://github.com/VERA-FEMSA/VERA/blob/main/docs/testing/test-plan.md) · [Matriz de aceptación](https://github.com/VERA-FEMSA/VERA/blob/main/docs/hu-acceptance-audit.md).
 
 **Fuentes de verdad.** La Wiki explica y orienta; el comportamiento vigente se verifica en el código de `main`, sus pruebas y el entorno concreto. Los runbooks de `docs/` son la referencia operativa versionada. La versión revisable de estas páginas vive en [`docs/wiki/`](https://github.com/VERA-FEMSA/VERA/tree/main/docs/wiki). Si se contradicen, registra el archivo y el commit antes de corregir la página.
+
