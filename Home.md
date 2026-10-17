@@ -39,4 +39,3 @@ flowchart LR
 - [Plan de pruebas](https://github.com/VERA-FEMSA/VERA/blob/main/docs/testing/test-plan.md) · [Matriz de aceptación](https://github.com/VERA-FEMSA/VERA/blob/main/docs/hu-acceptance-audit.md).
 
 **Fuentes de verdad.** La Wiki explica y orienta; el comportamiento vigente se verifica en el código de `main`, sus pruebas y el entorno concreto. Los runbooks de `docs/` son la referencia operativa versionada. La versión revisable de estas páginas vive en [`docs/wiki/`](https://github.com/VERA-FEMSA/VERA/tree/main/docs/wiki). Si se contradicen, registra el archivo y el commit antes de corregir la página.
-
