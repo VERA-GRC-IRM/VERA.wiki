@@ -1,42 +1,34 @@
 # IA de VERA
 
-El asistente permite consultar expedientes y realizar operaciones habituales desde una conversación. Se abre desde cualquier pantalla autenticada con **Preguntar a VERA** o `Ctrl+Alt+K` (`⌘+Option+K` en Mac). `Ctrl+K` abre la búsqueda superior: al escribir una pregunta completa, se puede llevar al chat como borrador sin cambiar de pantalla. El texto no se envía hasta que la persona lo confirma dentro de la conversación.
+El asistente de HU-34 ayuda a consultar auditorías, riesgos, controles, hallazgos, pendientes y evidencias permitidas. Está integrado en la aplicación, pero **no es un aprobador ni un operador autónomo**: no tiene herramientas para escribir o resolver expedientes.
 
-La IA usa la identidad y los permisos de quien inició sesión. El modelo puede redactar respuestas, pero **no decide permisos, no aprueba por sí solo y no escribe directamente en Supabase**. Las acciones reconocidas pasan por los servicios de negocio del servidor.
+## Qué ve el usuario
 
-## Qué se puede hacer
-
-| Área | Experiencia en la conversación | Condición |
+| Función | Qué devuelve | Límite visible |
 | --- | --- | --- |
-| Portafolio | Consultar y recorrer auditorías, propuestas, riesgos, controles, hallazgos y pendientes; solicitar detalles y relaciones de una auditoría. | Cada consulta se recalcula con el alcance vigente de la cuenta. |
-| Compromisos | Crear, completar, cambiar estado y reasignar compromisos. | Según rol, con vista previa, confirmación y control de repetición. |
-| Planificación | Crear y editar propuestas; aprobar, rechazar, iniciar y cerrar auditorías; editar campos permitidos de auditorías aprobadas o activas. | Según estado y rol; los cambios quedan en la bitácora. |
-| Riesgos y controles | Crear, editar y evaluar riesgos y controles; registrar y cerrar hallazgos. | El asistente muestra los datos antes y después y pide confirmación. |
-| Evidencia y actividad | Registrar referencias, vincular archivos privados como evidencia, comentar auditorías y consultar avisos. | Se comprueba el expediente visible; las operaciones varían por rol. |
-| Cuentas y permisos | Solicitar cambios de rol, consultar su estado y buscar cuentas permitidas. Super Admin puede revisar solicitudes y habilitar o deshabilitar cuentas. | Las decisiones administrativas exigen motivo y confirmación. |
-| Reportes | Consultar y descargar el reporte RF-29 del portafolio en CSV desde el chat. | El archivo usa las reglas de visibilidad del reporte original. |
+| Preguntar a VERA | Respuesta y registros citados o relacionados; enlaces internos construidos por el servidor. | Una cita confirma que la fuente pertenece al catálogo visible, no que toda la frase generada sea correcta. |
+| Indicadores exactos | Conteos calculados por VERA para preguntas reconocidas; no llama a Azure. | Los filtros no reconocidos pasan a la ruta generativa y no deben fingir un conteo exacto. |
+| Briefing de auditoría | Estado, riesgos, controles, hallazgos y pendientes autorizados; posible próximo paso en borrador. | La sugerencia es separada de los hechos calculados. |
+| Consulta de evidencias | Fragmentos de PDF/DOCX/TXT/CSV indexados y búsqueda opcional de archivos visibles. | No busca todo archivo existente; CSV se limita a 1 000 filas y las respuestas requieren revisar el archivo original. |
+| OCR de imagen | Extracción iniciada explícitamente para formatos admitidos cuando hay despliegue Azure compatible con visión. | Un PDF escaneado no se procesa como imagen en el alcance documentado. |
+| Borrador de propuesta | Texto sugerido a partir de un riesgo visible para roles que pueden proponer. | Requiere revisión humana; no crea ni aprueba la propuesta. |
 
-Escribe **«¿Qué puedes hacer aquí?»** para obtener el catálogo correspondiente a tu rol y a las funciones habilitadas. El catálogo, los listados y los conteos reconocidos se calculan en el servidor sin consumir tokens de Azure OpenAI. Una pregunta analítica puede usar el modelo; comprueba siempre las fuentes.
+El detalle del flujo y la API está en [Copiloto contextual](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/ai-copilot-evolution.md), [evidencias](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/ai-evidence-content.md) y [borradores confirmados por humanos](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/ai-human-confirmed-drafts.md).
 
-## Conversaciones y documentos
+## Controles implementados
 
-Cuando el entorno lo permite, las conversaciones, proyectos privados y notas de memoria se conservan en los almacenes de VERA. Se pueden subir PDF, DOCX, TXT, CSV e imágenes admitidas para consultar su contenido en una conversación o biblioteca privada. La búsqueda en evidencias del portafolio y el análisis de archivos muestran fuentes y advertencias de cobertura; una respuesta parcial no equivale a revisar todos los documentos. La extracción OCR y la búsqueda semántica dependen de las funciones habilitadas y de los despliegues de Azure configurados.
+1. `backend/routes/assistantRoutes.js` exige sesión, limita solicitudes y no expone claves.
+2. Los servicios construyen contexto desde registros que el usuario puede consultar; un ID ajeno no amplía su alcance.
+3. Azure devuelve IDs de fuentes; el backend filtra los IDs permitidos y crea los enlaces internos.
+4. El historial de conversación es limitado y efímero. Al recargar o cerrar sesión no se conserva.
+5. En producción, la IA requiere almacenes persistentes y `VERA_AI_ENABLED=true`; puede desactivarse por configuración del backend.
 
-Las citas identifican fuentes consultadas, pero no certifican toda la redacción. Para una decisión formal, revisa el expediente y el archivo originales.
+Los detalles de configuración, mediciones puntuales y presupuesto de aviso están en el [runbook de Azure OpenAI](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/hu34-azure-openai.md). El presupuesto alerta; no impone un corte automático de consumo.
 
-## Cómo se confirma una acción
+## Evidencia de calidad de IA
 
-1. La persona pide una operación e identifica el registro. Si hay ambigüedad o faltan datos, VERA pide precisión.
-2. El servidor verifica rol, propiedad, estado y alcance y muestra una vista previa específica; todavía no cambia el registro.
-3. La persona confirma de forma explícita. El servidor vuelve a comprobar el estado y aplica las reglas de versión o idempotencia del dominio.
-4. La respuesta distingue el cambio ejecutado de un borrador, una consulta o un error. Los cambios registrados incluyen actor y fecha, y motivo cuando corresponde.
+- La [evaluación continua](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/ai-continuous-evaluation.md) ejecuta escenarios sintéticos con respuestas simuladas del proveedor. Es reproducible y no gasta tokens de Azure.
+- Las [corridas manuales](https://github.com/VERA-GRC-IRM/VERA/actions/workflows/ai-evaluation.yml) muestran resultado, commit, duración y artefacto JSON/Markdown.
+- La [aceptación en producción](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/ai-production-acceptance.md) es distinta: requiere una cuenta real, entorno identificado, registros autorizados y comparación humana de la respuesta.
 
-La eliminación de propuestas **no** está ofrecida desde el chat: la ruta actual elimina físicamente el registro y antes se debe definir cómo tratar sus relaciones con comentarios y evidencias. Los reportes distintos de RF-29 requerirán reglas y criterios propios.
-
-## Evidencia y estado de Production
-
-El [programa chat-first](https://github.com/VERA-GRC-IRM/VERA/issues/208) enumera los PR integrados y los huecos pendientes. Los [casos de regresión de IA](https://github.com/VERA-GRC-IRM/VERA/actions/workflows/ai-evaluation.yml) y la [plataforma de calidad](https://vera-grc-irm.github.io/VERA/) muestran resultados reproducibles; las pruebas sintéticas no equivalen a una evaluación humana de exactitud documental.
-
-El 24 de octubre de 2026, Vercel mostró `main` en Production `READY` para el SHA `6b00fe1`, y el [smoke público del mismo SHA](https://github.com/VERA-GRC-IRM/VERA/actions/runs/40076346489) pasó. La [aceptación autenticada por rol](https://github.com/VERA-GRC-IRM/VERA/issues/226) continúa abierta: falta verificar operaciones, bitácora, persistencia y rechazo de accesos ajenos con cuentas y expedientes de demostración en la web.
-
-Para el detalle técnico consulta [capacidades por rol](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/ai-chat-capabilities.md), [operar desde la conversación](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/ai-command-center.md) y el [runbook de Azure OpenAI](https://github.com/VERA-GRC-IRM/VERA/blob/main/docs/hu34-azure-openai.md).
+**Interpretación correcta:** un check verde detecta regresiones de los contratos ensayados; no certifica exactitud general, ausencia de filtraciones ni que el despliegue actual use la misma configuración.
